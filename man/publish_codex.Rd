@@ -4,14 +4,16 @@
 \alias{publish_codex}
 \title{Publish a Provenance Codex}
 \usage{
-publish_codex(script, output_dir = "codex_build")
+publish_codex(script, output_dir = "codex_build", prov_json = NULL)
 }
 \arguments{
 \item{script}{The path to the R script to execute.}
 
 \item{output_dir}{The directory where the static HTML booklet will be generated.}
+
+\item{prov_json}{Optional path to an existing PROV-JSON file to publish directly instead of executing \code{script} via \code{rdtLite}.}
 }
 \description{
-Executes an R script, collects its provenance using \code{rdtLite}, and 
+Executes an R script, collects its provenance using \code{rdtLite} (or loads an existing PROV-JSON file), and
 generates a static SvelteKit digital booklet.
 }

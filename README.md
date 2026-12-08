@@ -72,7 +72,7 @@ provBookR::preview_codex(output_dir = "my_provbook", port = 8000)
 
 ---
 
-## Ecosystem & Citation
+## Ecosystem and Citation
 
 `provBookR` is developed within the **End-to-End Provenance Project**, a multi-institutional research initiative supported by Mount Holyoke College, Harvard University, the University of British Columbia, and the National Science Foundation (NSF).
 

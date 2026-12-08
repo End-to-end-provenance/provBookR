@@ -33,8 +33,16 @@
       : activeMeta
   );
 
+  const isJs = $derived(displayMeta ? displayMeta.name.endsWith('.js') : false);
+
   const highlightedCode = $derived(
-    displayMeta ? Prism.highlight(displayMeta.code, Prism.languages.r, 'r') : ''
+    displayMeta
+      ? Prism.highlight(
+          displayMeta.code,
+          isJs && Prism.languages.javascript ? Prism.languages.javascript : Prism.languages.r,
+          isJs ? 'javascript' : 'r'
+        )
+      : ''
   );
 </script>
 
@@ -58,10 +66,10 @@
     {#if displayMeta}
       <div class="paper-header">
         <div class="header-left">
-          <span class="file-tag">R Source</span>
+          <span class="file-tag">{isJs ? 'p5.js Source' : 'R Source'}</span>
           <span class="file-title">{displayMeta.name}</span>
         </div>
-        <span class="file-cat">{displayMeta.category}</span>
+        <span class="file-cat">{parsed?.langVersion || displayMeta.category}</span>
       </div>
 
       <!-- Quick Flow Bar -->

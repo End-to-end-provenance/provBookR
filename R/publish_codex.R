@@ -1,16 +1,13 @@
 #' Publish a Provenance Codex
 #'
-#' Executes an R script, collects its provenance using \code{rdtLite}, and 
-#' generates a static SvelteKit digital booklet.
+#' Executes an R script (or ingests a language-agnostic W3C PROV-JSON trace),
+#' and generates a static SvelteKit digital booklet.
 #'
-#' @param script The path to the R script to execute.
+#' @param script The path to the script (e.g. .R or .js) to document.
 #' @param output_dir The directory where the static HTML booklet will be generated.
+#' @param prov_json Optional path to a pre-recorded W3C PROV-JSON file (Pattern 3: direct W3C PROV ingestion for non-R runtimes such as p5.js / JavaScript).
 #' @export
-publish_codex <- function(script, output_dir = "codex_build") {
-  if (!requireNamespace("rdtLite", quietly = TRUE)) {
-    stop("Package 'rdtLite' must be installed to use publish_codex().")
-  }
-  
+publish_codex <- function(script, output_dir = "codex_build", prov_json = NULL) {
   if (!file.exists(script)) {
     if (file.exists(basename(script))) {
       script <- basename(script)
@@ -21,21 +18,37 @@ publish_codex <- function(script, output_dir = "codex_build") {
     }
   }
   
-  # Step 1: Run the script and collect provenance
-  message("Executing script and collecting provenance...")
-  rdtLite::prov.run(script)
-  
-  prov_dir <- rdtLite::prov.dir()
-  json_path <- file.path(prov_dir, "prov.json")
-  
-  if (is.null(json_path) || !file.exists(json_path)) {
-    stop("Failed to generate provenance JSON.")
+  # Step 1: Collect or ingest W3C PROV-JSON provenance
+  if (!is.null(prov_json)) {
+    if (!file.exists(prov_json)) {
+      stop("Provided prov_json file not found: ", prov_json)
+    }
+    message("Ingesting W3C PROV-JSON directly from: ", prov_json)
+    prov_json_str <- paste(readLines(prov_json, warn = FALSE), collapse = "\n")
+  } else {
+    if (!requireNamespace("rdtLite", quietly = TRUE)) {
+      stop("Package 'rdtLite' must be installed to trace R scripts in publish_codex().")
+    }
+    message("Executing R script and collecting provenance via rdtLite...")
+    rdtLite::prov.run(script)
+    
+    prov_dir <- rdtLite::prov.dir()
+    json_path <- file.path(prov_dir, "prov.json")
+    
+    if (is.null(json_path) || !file.exists(json_path)) {
+      stop("Failed to generate provenance JSON.")
+    }
+    prov_json_str <- paste(readLines(json_path, warn = FALSE), collapse = "\n")
   }
-  prov_json <- paste(readLines(json_path, warn = FALSE), collapse = "\n")
   
   # Step 2: Scaffold the codex template
-  template_dir <- system.file("codex_template", package = "provBookR")
-  if (template_dir == "") {
+  local_template <- file.path(getwd(), "inst", "codex_template")
+  if (dir.exists(local_template)) {
+    template_dir <- local_template
+  } else {
+    template_dir <- system.file("codex_template", package = "provBookR")
+  }
+  if (template_dir == "" || !dir.exists(template_dir)) {
     stop("Codex template not found in package installation.")
   }
   
@@ -55,7 +68,7 @@ publish_codex <- function(script, output_dir = "codex_build") {
   # Step 3: Inject the provenance data and script source
   data_dir <- file.path(build_ws, "src", "lib", "data")
   dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
-  writeLines(prov_json, file.path(data_dir, "prov.json"))
+  writeLines(prov_json_str, file.path(data_dir, "prov.json"))
   
   script_content <- paste(readLines(script, warn = FALSE), collapse = "\n")
   script_payload <- sprintf('{\n  "name": %s,\n  "code": %s\n}', 

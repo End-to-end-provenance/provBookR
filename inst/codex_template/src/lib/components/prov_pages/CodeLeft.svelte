@@ -37,7 +37,7 @@
       <Icon name={activeMeta?.icon || "document"} size={18} />
       <div>
         <h3>{scriptName}</h3>
-        <span class="breakdown-cat">{activeMeta?.category || 'R 4.x'} • {operations.length} Operations</span>
+        <span class="breakdown-cat">{parsed?.langVersion || activeMeta?.category || 'R 4.x'} • {operations.length} Operations</span>
       </div>
     </div>
 

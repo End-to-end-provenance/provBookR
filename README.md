@@ -72,10 +72,6 @@ provBookR::preview_codex(output_dir = "my_provbook", port = 8000)
 
 ---
 
-## Ecosystem and Citation
+## Ecosystem
 
 `provBookR` is developed within the **End-to-End Provenance Project**, a multi-institutional research initiative supported by Mount Holyoke College, Harvard University, the University of British Columbia, and the National Science Foundation (NSF).
-
-If you use `provBookR` in your research, please cite the End-to-End Provenance project:
-
-> Lerner, B., Boose, E., & Perez, F. *Using End-to-End Provenance to Support Reproducibility in R*. The End-to-End Provenance Project. https://github.com/End-to-end-provenance
